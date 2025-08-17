@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy Anniversary — Shawn × Glazy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;800&display=swap"
+      rel="stylesheet">
+    <style>
+    :root{
+      --bg:#0b1020; --bg2:#120a3a; --fg:#ffffff; --muted:#c3c7ff;
+      --accent:#ff7aa2; --accent2:#7aa7ff; --card:#101736ee;
+      --glass:rgba(255,255,255,.06); --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--fg); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:
+        radial-gradient(1000px 600px at 20% -10%, #22104d 0%, transparent 60%),
+        radial-gradient(900px 600px at 110% 30%, #0d225f 0%, transparent 60%),
+        linear-gradient(160deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Floating hearts */
+    .hearts{position:fixed; inset:0; pointer-events:none; z-index:0}
+    .heart{position:absolute; font-size:18px; opacity:.25; animation:float 12s linear infinite;}
+    @keyframes float{ from{ transform:translateY(100vh) scale(.6) rotate(0);} to{ transform:translateY(-20vh) scale(1) rotate(360deg);} }
+
+    header{ position:relative; z-index:1; padding:48px 24px 16px; text-align:center; }
+    .title{font-family:"Great Vibes", cursive; font-size:clamp(44px,8vw,96px); line-height:1; margin:0; letter-spacing:.5px}
+    .tag{margin:10px auto 0; color:var(--muted); font-weight:600; letter-spacing:.2em; text-transform:uppercase}
+    .date-pill{display:inline-flex; align-items:center; gap:10px; margin-top:16px; padding:10px 16px; border-radius:999px; background:var(--glass); box-shadow:var(--shadow); backdrop-filter: blur(8px)}
+    .date-pill .dot{width:8px; height:8px; border-radius:50%; background:linear-gradient(45deg,var(--accent),var(--accent2)); box-shadow:0 0 12px var(--accent)}
+
+    .container{width:min(1100px,92%); margin:24px auto 100px; display:grid; grid-template-columns:1.15fr .85fr; gap:26px}
+    @media (max-width:960px){ .container{grid-template-columns:1fr;}}
+
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+    .card-header{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; background:linear-gradient(180deg, rgba(255,255,255,.04), transparent)}
+    .card-title{font-weight:800; letter-spacing:.02em}
+    .card-body{padding:18px}
+
+    /* Counter */
+    .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media (max-width:680px){ .stats{grid-template-columns:repeat(2,1fr);} }
+    .stat{padding:16px; background:linear-gradient(180deg, rgba(255,255,255,.06), transparent); border:1px solid rgba(255,255,255,.08); border-radius:16px}
+    .stat .num{font-size:clamp(28px,4.6vw,44px); font-weight:800}
+    .stat .lbl{color:var(--muted); text-transform:uppercase; letter-spacing:.15em; font-size:12px;}
+
+    /* Love Letter */
+    .letter{font-size:16px; line-height:1.8}
+    .type{display:inline-block; border-right:2px solid var(--accent); white-space:pre-wrap; overflow:hidden}
+
+    /* Buttons */
+    .controls{display:flex; flex-wrap:wrap; gap:10px}
+    .btn{appearance:none; border:0; padding:10px 14px; font-weight:700; border-radius:999px; cursor:pointer; color:#111; background:linear-gradient(45deg,#ffd1e0,#d1e0ff); box-shadow:var(--shadow)}
+    .btn.ghost{background:transparent; color:var(--fg); border:1px solid rgba(255,255,255,.2)}
+
+    /* Confetti canvas */
+    #confetti{position:fixed; inset:0; pointer-events:none; z-index:3}
+
+    /* Countdowns */
+    .countdowns{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width:680px){ .countdowns{grid-template-columns:1fr;} }
+    .count{padding:12px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,.05), transparent)}
+
+    /* --- Photo Wall polish & animations --- */
+    .polaroids{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+    @media (max-width:960px){ .polaroids{grid-template-columns:repeat(2,1fr);} }
+    @media (max-width:520px){ .polaroids{grid-template-columns:1fr;} }
+    .polaroid{
+      background:#fff; color:#222; border-radius:14px; padding:10px; transform:rotate(var(--rot, -2deg)); box-shadow:0 16px 40px rgba(0,0,0,.35); position:relative;
+      transform: rotate(var(--rot)) translateY(18px);
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease, box-shadow .35s ease;
+      cursor: zoom-in;
+    }
+    .polaroid.in { opacity:1; transform:rotate(var(--rot)) translateY(0); }
+    .polaroid:hover{ transform: rotate(calc(var(--rot) + 2deg)) translateY(-6px); box-shadow: 0 22px 60px rgba(0,0,0,.45); }
+    .polaroid.float-slow { animation: bob 6s ease-in-out infinite; }
+    .polaroid.float-fast { animation: bob 5s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: rotate(var(--rot)) translateY(0); } 50% { transform: rotate(calc(var(--rot) + 0.6deg)) translateY(-6px); } }
+    .ph{ aspect-ratio:4/3; height:auto; border-radius:10px; background:#eee center/cover no-repeat; position:relative; overflow:hidden; }
+    .ph::before{ content:""; position:absolute; inset:0; background:inherit; background-size:inherit; background-position:inherit; transform: scale(1.02); transition: transform 6s ease-out; }
+    .polaroid:hover .ph::before{ transform:scale(1.08); }
+    .ph.loading{ filter: blur(10px) brightness(.92); }
+    .ph.ready{ filter:none; transition: filter .4s ease; }
+    .cap{font-family:"Great Vibes"; font-size:22px; text-align:center; margin-top:10px}
+
+    /* Lightbox modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; place-items:center; z-index:5; padding:20px}
+    .modal.show{display:grid}
+    .modal-card{ background:var(--card); border:1px solid rgba(255,255,255,.1); border-radius:20px; padding:20px; text-align:center; max-width:900px; width:96%; box-shadow:0 20px 60px rgba(0,0,0,.5) }
+    .modal-card img{ width:100%; max-height:70vh; object-fit:contain; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+    .modal-card h2{ font-family:"Great Vibes"; font-size:44px; margin:.2em 0 .1em; color:var(--accent) }
+    .modal-card p{ color:var(--muted); margin:.3em 0 1em; }
+    .close-btn{ margin-top:8px }
+    a.link{color:#ffd3e3}
+
+    /* === Slideshow (new) === */
+    .showcase{ display:flex; flex-direction:column; gap:12px; align-items:center; }
+    .slide-frame{
+      width:min(680px, 92vw); aspect-ratio:16/9;
+      border-radius:18px; overflow:hidden; position:relative;
+      background:linear-gradient(135deg, rgba(255,255,255,.06), transparent);
+      border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow);
+    }
+    .slide{
+      position:absolute; inset:0; background-size:cover; background-position:center;
+      opacity:0; transform:scale(1.02);
+      transition: opacity .9s ease, transform 6s ease;
+    }
+    .slide.show{ opacity:1; transform:scale(1.08); } /* gentle Ken Burns */
+    .slide-caption{
+      position:absolute; left:0; right:0; bottom:0;
+      padding:14px 16px;
+      background:linear-gradient(180deg, transparent, rgba(0,0,0,.55));
+      font-family:"Great Vibes"; font-size:26px; text-align:center;
+    }
+    .progress{ width:min(680px, 92vw); height:6px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; }
+    .progress > span{ display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s linear; }
+    .sc-controls{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center }
+    .pill{padding:6px 12px; border-radius:999px; background:var(--glass); border:1px solid rgba(255,255,255,.08)}
+    .toggle{ user-select:none }
+    .toggle input{ display:none }
+    .toggle .knob{
+      display:inline-block; width:38px; height:22px; border-radius:999px; background:rgba(255,255,255,.12); position:relative; vertical-align:middle; margin-left:8px;
+    }
+    .toggle .knob::after{
+      content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .2s;
+    }
+    .toggle input:checked + .knob{ background:linear-gradient(45deg, var(--accent), var(--accent2)); }
+    .toggle input:checked + .knob::after{ left:19px; }
+    </style>
+  </head>
+  <body>
+    <div class="hearts" id="hearts"></div>
+    <canvas id="confetti"></canvas>
+
+    <header>
+      <h1 class="title">Happy Anniversary, <span id="partnerName">Glazy</span>!
+        ✨</h1>
+      <div class="tag" id="namesTag">Shawn × Glazy</div>
+      <div class="date-pill" id="datePill"><span class="dot"></span><span
+          id="dateRange">Since Aug 18, 2017</span></div>
+    </header>
+
+    <main class="container">
+      <!-- LEFT COLUMN -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Our Time Together</div>
+          <div class="controls">
+            <button class="btn" id="celebrateBtn">🎉 Celebrate</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="stats" id="stats"></div>
+          <div class="countdowns" style="margin-top:12px">
+            <div class="count"><b>Next Anniversary:</b> <span
+                id="nextAnniv"></span></div>
+            <div class="count"><b>Countdown:</b> <span
+                id="countdown"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Love Letter</div>
+        </div>
+        <div class="card-body">
+          <div class="letter">
+            <span id="typed" class="type"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CINEMATIC SLIDESHOW -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Cinematic Memories 🎞️</div>
+          <div class="sc-controls">
+            <button class="btn" id="prevSlide">⟵ Prev</button>
+            <button class="btn" id="playPause">Pause</button>
+            <button class="btn" id="nextSlide">Next ⟶</button>
+            <label class="pill toggle" title="Shuffle">
+              Shuffle
+              <input type="checkbox" id="shuffleToggle">
+              <span class="knob"></span>
+            </label>
+            <span class="pill">Speed:
+              <select id="speedSel" class="pill" style="margin-left:6px">
+                <option value="3000">3s</option>
+                <option value="4000" selected>4s</option>
+                <option value="6000">6s</option>
+                <option value="8000">8s</option>
+              </select>
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="showcase">
+            <div class="slide-frame" id="slideFrame">
+              <div class="slide" id="slideA"><div class="slide-caption"
+                  id="capA"></div></div>
+              <div class="slide" id="slideB"><div class="slide-caption"
+                  id="capB"></div></div>
+            </div>
+            <div class="progress"><span id="progressBar"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHOTO WALL -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Photo Wall</div>
+        </div>
+        <div class="card-body">
+          <div class="polaroids" id="polaroids"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Made with ❤️ by <span id="yourName">Shawn</span> for <span
+        id="theirName">Glazy</span>. |
+      <a class="link" href="#" id="saveBtn">Save as image</a>
+    </footer>
+
+    <!-- Gift Modal -->
+    <div class="modal" id="giftModal" role="dialog" aria-modal="true"
+      aria-labelledby="giftTitle">
+      <div class="modal-card">
+        <img src="images/panda.png" alt="Gift Panda">
+        <h2 id="giftTitle">🎁 Surprise! 🎁</h2>
+        <p>Here’s your panda gift, Love! 🐼❤️</p>
+        <button class="btn close-btn" id="closeGift">Close</button>
+      </div>
+    </div>
+
+    <!-- Photo Lightbox Modal -->
+    <div class="modal" id="photoModal" role="dialog" aria-modal="true"
+      aria-labelledby="photoCaption">
+      <div class="modal-card">
+        <img id="photoView" class="modal-image" src alt>
+        <div id="photoCaption" class="modal-caption"></div>
+        <button class="btn close-btn" id="closePhoto">Close</button>
+      </div>
+    </div>
+
+    <script>
+    // ======== CONFIG ========
+    const CONFIG = {
+      yourName: "Shawn",
+      partnerName: "Glazy",
+      startDate: "2017-08-18",
+      endDate: "",
+      letter:
+`Hello Love! Happy Anniversary. Thank you for the Love. I love you so much. Sorry kanina dahil may ginawa nanaman ako. Andito lang ako para sayo. Next year kasal na? Lesgo? Uwi kana, I miss you so much Lovey!! Ingat ka lagi, andito lang ako na kaibigan mo, future asawa mo, nanay ng anak natin?
+
+Again, Happy Aniversary Love!`,
+      gallery: [
+        { cap: "SHS Days", img: "1.jpg" },
+        { cap: "Us vs. World", img: "2.jpg" },
+        { cap: "COVID?", img: "3.jpg" },
+        { cap: "Legal na!", img: "4.jpg" },
+        { cap: "Aesthetic ❤️", img: "5.jpg" },
+        { cap: "Manila Date", img: "6.jpg" }
+      ]
+    };
+
+    // ======== UTILITIES ========
+    const $ = s => document.querySelector(s);
+    const fmtDate = (d) => new Date(d).toLocaleDateString(undefined,{month:'short', day:'2-digit', year:'numeric'});
+    const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+
+    function diffBreakdown(from, to){
+      let a = new Date(from), b = new Date(to);
+      let years = b.getFullYear() - a.getFullYear();
+      let months = b.getMonth() - a.getMonth();
+      let days = b.getDate() - a.getDate();
+      let hours = b.getHours() - a.getHours();
+      if (hours < 0){ hours += 24; days--; }
+      if (days < 0){
+        const prevMonth = new Date(b.getFullYear(), b.getMonth(), 0).getDate();
+        days += prevMonth; months--;
+      }
+      if (months < 0){ months += 12; years--; }
+      const ms = Math.max(0, b - a);
+      const totalDays = Math.floor(ms / (1000*60*60*24));
+      const totalHours = Math.floor(ms / (1000*60*60));
+      const totalMinutes = Math.floor(ms / (1000*60));
+      const totalSeconds = Math.floor(ms / 1000);
+      return { years, months, days, hours, totalDays, totalHours, totalMinutes, totalSeconds };
+    }
+
+    function nextAnniversary(start){
+      const s = new Date(start);
+      const now = new Date();
+      let year = now.getFullYear();
+      let next = new Date(year, s.getMonth(), s.getDate());
+      if (next < now) next = new Date(year+1, s.getMonth(), s.getDate());
+      return next;
+    }
+
+    // ======== FLOATING HEARTS ========
+    function spawnHearts(){
+      const wrap = $('#hearts');
+      const emojis = ['💗','💖','💘','💞','💓','💝'];
+      const isSmall = window.matchMedia('(max-width: 380px)').matches;
+      const count = isSmall ? 12 : 26;
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'heart';
+        el.textContent = emojis[i%emojis.length];
+        el.style.left = Math.random()*100 + 'vw';
+        el.style.animationDelay = (Math.random()*12) + 's';
+        el.style.animationDuration = (10+Math.random()*10) + 's';
+        el.style.fontSize = (16+Math.random()*28) + 'px';
+        wrap.appendChild(el);
+      }
+    }
+
+    // ======== CONFETTI ========
+    function confettiBurst(times=220){
+      const canvas = $('#confetti');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const resize=()=>{canvas.width=innerWidth*dpr; canvas.height=innerHeight*dpr; ctx.scale(dpr,dpr)};
+      resize();
+      const pieces = [];
+      for(let i=0;i<times;i++){
+        pieces.push({
+          x: Math.random()*innerWidth,
+          y: -20 - Math.random()*innerHeight*0.4,
+          w: 6+Math.random()*6,
+          h: 10+Math.random()*14,
+          vx: -2+Math.random()*4,
+          vy: 2+Math.random()*5,
+          rot: Math.random()*360,
+          vr: -6+Math.random()*12,
+          col: Math.random()<.5? '#ff7aa2' : '#7aa7ff'
+        });
+      }
+      let t=0; const maxT=2300;
+      const tick=()=>{
+        ctx.clearRect(0,0,innerWidth,innerHeight);
+        pieces.forEach(p=>{
+          p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.rot+=p.vr;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle=p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+        });
+        t+=16; if (t<maxT) requestAnimationFrame(tick); else ctx.clearRect(0,0,innerWidth,innerHeight);
+      };
+      tick();
+      setTimeout(()=>{canvas.width=0; canvas.height=0;}, maxT+400);
+    }
+
+    // ======== TYPEWRITER ========
+    function typeText(text, el, speed=24){
+      el.textContent='';
+      let i=0; const timer=setInterval(()=>{
+        el.textContent = text.slice(0,i++);
+        if(i>text.length) clearInterval(timer);
+      }, speed);
+    }
+
+    // ======== GALLERY with animations + lightbox ========
+    function buildGallery(){
+      const wall = document.getElementById('polaroids'); 
+      wall.innerHTML = '';
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { root: null, threshold: .15 });
+
+      CONFIG.gallery.forEach((g, idx)=>{
+        const card = document.createElement('div');
+        card.className = 'polaroid';
+        if (idx % 3 === 0) card.classList.add('float-slow');
+        if (idx % 5 === 0) card.classList.add('float-fast');
+
+        const ph = document.createElement('div');
+        ph.className = 'ph loading';
+        ph.style.backgroundImage = `linear-gradient(135deg,#f0f0f3,#e2e6ff)`;
+        const cap = document.createElement('div');
+        cap.className = 'cap';
+        cap.textContent = g.cap;
+
+        const img = new Image();
+        img.onload = () => { ph.style.backgroundImage = `url('images/anniv/${g.img}')`; ph.classList.remove('loading'); ph.classList.add('ready'); };
+        img.onerror = () => {
+          ph.style.backgroundImage = `linear-gradient(135deg,#2a2f52,#1a153d)`;
+          ph.insertAdjacentHTML('beforeend', `<div style="position:absolute; inset:auto 8px 8px 8px; color:#cfd3ff; font-size:12px; opacity:.8;">Missing: ${g.img}</div>`);
+          ph.classList.remove('loading');
+        };
+        img.src = `images/anniv/${g.img}`;
+
+        card.addEventListener('click', ()=>{
+          const photoModal = document.getElementById('photoModal');
+          const photoView = document.getElementById('photoView');
+          const photoCaption = document.getElementById('photoCaption');
+          photoView.src = `images/anniv/${g.img}`;
+          photoView.alt = g.cap;
+          photoCaption.textContent = g.cap;
+          photoModal.classList.add('show');
+        });
+
+        card.style.setProperty('--rot', (Math.random()*6-3)+'deg');
+        card.appendChild(ph);
+        card.appendChild(cap);
+        wall.appendChild(card);
+        io.observe(card);
+      });
+
+      const photoModal = document.getElementById('photoModal');
+      const closePhoto = document.getElementById('closePhoto');
+      closePhoto.onclick = () => photoModal.classList.remove('show');
+      photoModal.addEventListener('click', (e)=>{ if(e.target === photoModal) photoModal.classList.remove('show'); });
+    }
+
+    // ======== COUNTERS ========
+    function updateCounters(){
+      const stats = $('#stats');
+      const now = new Date();
+      const start = new Date(CONFIG.startDate+'T00:00:00');
+      const {years, months, days, hours, totalDays, totalHours, totalMinutes, totalSeconds} = diffBreakdown(start, now);
+      stats.innerHTML = `
+        <div class="stat"><div class="num">${years}</div><div class="lbl">Years</div></div>
+        <div class="stat"><div class="num">${months}</div><div class="lbl">Months</div></div>
+        <div class="stat"><div class="num">${days}</div><div class="lbl">Days</div></div>
+        <div class="stat"><div class="num">${hours}</div><div class="lbl">Hours</div></div>
+        <div class="stat"><div class="num">${totalDays}</div><div class="lbl">Total Days</div></div>
+        <div class="stat"><div class="num">${totalHours}</div><div class="lbl">Hours Together</div></div>
+        <div class="stat"><div class="num">${totalMinutes}</div><div class="lbl">Minutes</div></div>
+        <div class="stat"><div class="num">${totalSeconds}</div><div class="lbl">Seconds</div></div>
+      `;
+      const next = nextAnniversary(CONFIG.startDate);
+      $('#nextAnniv').textContent = `${next.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'})}`;
+      const diff = diffBreakdown(now, next);
+      $('#countdown').textContent = `${plural(diff.days + diff.months*30 + diff.years*365, 'day')} ${diff.hours}h to go`;
+    }
+
+    // ======== HEADER + LETTER ========
+    function updateHeader(){
+      $('#partnerName').textContent = CONFIG.partnerName;
+      $('#namesTag').textContent = `${CONFIG.yourName} × ${CONFIG.partnerName}`;
+      $('#yourName').textContent = CONFIG.yourName;
+      $('#theirName').textContent = CONFIG.partnerName;
+      const dr = CONFIG.endDate && CONFIG.endDate.trim().length>0 ? `${fmtDate(CONFIG.startDate)} — ${fmtDate(CONFIG.endDate)}` : `Since ${fmtDate(CONFIG.startDate)}`;
+      $('#dateRange').textContent = dr;
+    }
+    function startLetter(){ typeText(CONFIG.letter, $('#typed')); }
+
+    // ======== SLIDESHOW ========
+    const SC = { idx: 0, order: [], playing: true, timer: null, dur: 4000 };
+
+    function buildSlideshow(){
+      SC.order = CONFIG.gallery.map((_,i)=>i);
+      $('#slideA').classList.remove('show');
+      $('#slideB').classList.remove('show');
+      showSlide(0, false);
+      startAuto();
+    }
+
+    function showSlide(i, immediate=false){
+      SC.idx = (i + SC.order.length) % SC.order.length;
+      const cur = CONFIG.gallery[SC.order[SC.idx]];
+      const a = $('#slideA'), b = $('#slideB');
+      const showA = !a.classList.contains('show') || b.classList.contains('show');
+      const top = showA ? a : b;
+      const back = showA ? b : a;
+
+      back.classList.remove('show');
+      top.style.backgroundImage = `url('images/anniv/${cur.img}')`;
+      (showA ? $('#capA') : $('#capB')).textContent = cur.cap;
+
+      $('#progressBar').style.width = '0%';
+      void top.offsetWidth;
+      top.classList.add('show');
+      if(immediate){ $('#progressBar').style.width = '100%'; }
+    }
+
+    function nextSlide(){ showSlide(SC.idx+1); resetAuto(); }
+    function prevSlide(){ showSlide(SC.idx-1); resetAuto(); }
+
+    function startAuto(){
+      stopAuto();
+      if(!SC.playing) return;
+      const step = 50;
+      let elapsed = 0;
+      $('#progressBar').style.width = '0%';
+      SC.timer = setInterval(()=>{
+        elapsed += step;
+        const pct = Math.min(100, (elapsed/SC.dur)*100);
+        $('#progressBar').style.width = pct + '%';
+        if (elapsed >= SC.dur){
+          showSlide(SC.idx+1);
+          elapsed = 0;
+        }
+      }, step);
+    }
+    function stopAuto(){ if(SC.timer){ clearInterval(SC.timer); SC.timer=null; } }
+    function resetAuto(){ if(SC.playing){ startAuto(); } }
+    function togglePlay(){
+      SC.playing = !SC.playing;
+      $('#playPause').textContent = SC.playing ? 'Pause' : 'Play';
+      if(SC.playing) startAuto(); else stopAuto();
+    }
+    function toggleShuffle(on){
+      if(on){
+        SC.order = CONFIG.gallery.map((_,i)=>i);
+        for(let i=SC.order.length-1;i>0;i--){
+          const j = Math.floor(Math.random()*(i+1));
+          [SC.order[i],SC.order[j]]=[SC.order[j],SC.order[i]];
+        }
+      }else{
+        SC.order = CONFIG.gallery.map((_,i)=>i);
+      }
+      showSlide(0, true);
+      resetAuto();
+    }
+    function changeSpeed(ms){ SC.dur = +ms; resetAuto(); }
+
+    // ======== SAVE AS IMAGE ========
+    function saveAsImage(){
+      alert('Tip: Press Ctrl+S (or ⌘S) to save this page, or use your browser’s screenshot tool to capture as image/PDF.');
+    }
+
+    // ======== INIT ========
+    function init(){
+      spawnHearts();
+      buildGallery();
+      buildSlideshow();
+      updateHeader();
+      updateCounters();
+      startLetter();
+
+      $('#celebrateBtn').addEventListener('click', ()=>confettiBurst());
+      $('#saveBtn').addEventListener('click', e=>{ e.preventDefault(); saveAsImage(); });
+
+      // slideshow controls
+      $('#nextSlide').onclick = nextSlide;
+      $('#prevSlide').onclick = prevSlide;
+      $('#playPause').onclick = togglePlay;
+      $('#shuffleToggle').onchange = (e)=>toggleShuffle(e.target.checked);
+      $('#speedSel').onchange = (e)=>changeSpeed(e.target.value);
+
+      // gift modal close
+      const giftModal = document.getElementById('giftModal');
+      const closeGift = document.getElementById('closeGift');
+      closeGift.onclick = () => giftModal.classList.remove('show');
+      giftModal.addEventListener('click', (e)=>{ if(e.target === giftModal) giftModal.classList.remove('show'); });
+
+      setInterval(updateCounters, 1000);
+    }
+    document.addEventListener('DOMContentLoaded', init);
+
+ 
+
+
+
+    </script>
+    <script>
+// ======== MUSIC AUTOPLAY (muted first) + UNLOCK & FADE-IN ========
+document.addEventListener('DOMContentLoaded', () => {
+  const audio = document.getElementById('bgMusic');
+  const btn   = document.getElementById('soundToggle');
+  if (!audio || !btn) return;
+
+  // Start muted so browsers allow autoplay
+   audio.volume = 0.7; // start at normal volume
+  btn.style.display = 'inline-block';
+  btn.textContent = '🔊 Music On';
+
+  // Try to autoplay muted (usually allowed)
+  audio.play().catch(() => {
+    // If even muted autoplay fails (rare), we’ll unlock on first gesture
+    // No action needed here; we already show the button below.
+  });
+
+  // Fade-in helper
+  function fadeTo(targetVol = 0.7, ms = 1200) {
+    const steps = 30;
+    const stepTime = ms / steps;
+    const delta = (targetVol - audio.volume) / steps;
+    let n = 0;
+    const timer = setInterval(() => {
+      n++;
+      audio.volume = Math.max(0, Math.min(1, audio.volume + delta));
+      if (n >= steps) clearInterval(timer);
+    }, stepTime);
+  }
+
+  function enableSound() {
+    // Unmute and make sure it's playing
+    audio.muted = false;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        fadeTo(0.7, 1200);
+        btn.textContent = '🔊 Music On';
+      }).catch(() => {
+        // If it still fails, keep the button for another try
+      });
+    } else {
+      // Older browsers: just set volume
+      fadeTo(0.7, 1200);
+      btn.textContent = '🔊 Music On';
+    }
+  }
+
+  // Button toggles sound
+  btn.addEventListener('click', () => {
+    if (audio.muted || audio.volume === 0 || audio.paused) {
+      enableSound();
+    } else {
+      audio.pause();
+      btn.textContent = '🔈 Music Off';
+    }
+  });
+
+  // Also unlock on first general gesture anywhere on the page (iOS)
+  const unlockOnce = () => { enableSound(); };
+  document.addEventListener('click', unlockOnce, { once: true, passive: true });
+  document.addEventListener('touchstart', unlockOnce, { once: true, passive: true });
+  document.addEventListener('keydown', unlockOnce, { once: true });
+});
+</script>
+
+    <audio
+      id="bgMusic"
+      src="music/lovey.mp3"
+      preload="auto"
+      autoplay
+      loop
+      playsinline>
+    </audio>
+
+    <!-- Tiny floating music button -->
+    <button id="soundToggle" aria-label="Music" style="
+  position: fixed; right: 16px; bottom: 16px; z-index: 6;
+  border: 0; border-radius: 999px; padding: 10px 14px; cursor: pointer;
+  font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  background: linear-gradient(45deg,#ffd1e0,#d1e0ff); color:#111;">
+      🔈 Enable Music
+    </button>
+  </body>
+</html>
